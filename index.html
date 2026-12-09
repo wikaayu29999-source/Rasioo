@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMETRIA - Media Pembelajaran Grup Simetri</title>
+<style>
+:root{
+  --navy:#0f1b3d; --navy2:#1b2a5e; --violet:#6d4aff; --blue:#3b82f6; --cyan:#22d3ee;
+  --amber:#fbbf24; --green:#22c55e; --red:#ef4444; --pink:#ff6b9d;
+  --ink:#1e2547; --muted:#64708f; --card:#ffffff; --line:#e3e8f5;
+  --A:#ff6b4a; --B:#3b82f6; --C:#22c55e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#070d22;font-family:"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif;color:var(--ink)}
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;overflow:hidden;background:linear-gradient(135deg,#eef2ff 0%,#f6f0ff 50%,#e9f7ff 100%);border-radius:6px;box-shadow:0 0 60px rgba(0,0,0,.5)}
+
+/* dekorasi latar */
+.deco{position:absolute;pointer-events:none;opacity:.5}
+.deco.t1{left:-60px;bottom:-70px;width:260px;animation:spin 40s linear infinite}
+.deco.t2{right:-40px;top:40px;width:180px;animation:spin 55s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* top bar */
+#topbar{position:absolute;left:0;right:0;top:0;height:64px;display:none;align-items:center;gap:14px;padding:0 22px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;z-index:20}
+#topbar.on{display:flex}
+#topbar .ttl{font-size:24px;font-weight:800;letter-spacing:.3px;flex:1}
+#topbar .who{font-size:15px;background:rgba(255,255,255,.14);padding:7px 16px;border-radius:99px}
+.ibtn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
+.ibtn:hover{background:rgba(255,255,255,.28)}
+
+/* screens */
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block;animation:pop .35s ease}
+.screen.pad{padding:88px 40px 28px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;border:0;border-radius:14px;padding:12px 24px;font-size:19px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(80,70,220,.3);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.alt{background:#fff;color:var(--violet);box-shadow:none;border:2px solid var(--violet)}
+.btn.amber{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#4a3200;box-shadow:0 6px 16px rgba(245,158,11,.3)}
+.btn.sm{padding:8px 16px;font-size:16px;border-radius:10px}
+.card{background:var(--card);border-radius:20px;box-shadow:0 8px 28px rgba(30,40,100,.1);padding:24px}
+h2.h{font-size:34px;margin-bottom:14px;color:var(--navy2)}
+.chip{display:inline-block;min-width:30px;text-align:center;padding:1px 9px;border-radius:99px;color:#fff;font-weight:800;font-size:.95em}
+.chip.A{background:var(--A)}.chip.B{background:var(--B)}.chip.C{background:var(--C)}
+
+/* SAMPUL */
+#s-cover{background:radial-gradient(circle at 20% 20%,#3a2fd0 0%,#17206b 45%,#0a1030 100%);color:#fff}
+#s-cover .l{position:absolute;left:70px;top:120px;width:640px}
+#s-cover .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:6px 18px;border-radius:99px;font-size:16px;margin-bottom:22px}
+#s-cover h1{font-size:104px;line-height:1;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#s-cover .sub{font-size:28px;margin-top:16px;color:#dbe6ff;line-height:1.35}
+#s-cover .meta{margin-top:26px;font-size:17px;color:#b9c8f5}
+#s-cover .big{position:absolute;right:420px;top:70px;width:300px;opacity:.9;animation:float 6s ease-in-out infinite}
+#s-cover .big svg{animation:spin 24s linear infinite}
+#s-cover .form{position:absolute;right:56px;top:150px;width:340px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:22px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#s-cover .form h3{font-size:24px;margin-bottom:6px;color:var(--navy2)}
+#s-cover label{display:block;font-weight:700;font-size:15px;margin:12px 0 5px}
+#s-cover input{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit}
+#s-cover input:focus{outline:none;border-color:var(--violet)}
+#s-cover .err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.form.shake{animation:shake .35s}
+
+/* MENU */
+#s-menu h2{font-size:38px;color:var(--navy2)}
+#s-menu .hi{font-size:20px;color:var(--muted);margin:4px 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tile{background:#fff;border:0;border-radius:22px;padding:22px 18px;cursor:pointer;font-family:inherit;text-align:center;box-shadow:0 8px 24px rgba(30,40,100,.1);transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.tile:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(60,60,200,.2)}
+.tile .ico{width:84px;height:84px;margin:0 auto 10px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff}
+.tile b{display:block;font-size:24px;color:var(--navy2)}
+.tile span.d{display:block;font-size:16px;color:var(--muted);margin-top:4px}
+.c1{background:linear-gradient(135deg,#8b5cf6,#6d4aff)}.c2{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+.c3{background:linear-gradient(135deg,#06b6d4,#3b82f6)}.c4{background:linear-gradient(135deg,#10b981,#22c55e)}
+.c5{background:linear-gradient(135deg,#ec4899,#ff6b9d)}.c6{background:linear-gradient(135deg,#64748b,#94a3b8)}
+
+/* PETUNJUK & TUJUAN */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.row-ic{display:flex;gap:16px;align-items:center;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 4px 14px rgba(30,40,100,.07);font-size:19px}
+.row-ic .b{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;flex:none}
+.goal{display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 4px 14px rgba(30,40,100,.07);font-size:20px;line-height:1.4}
+.goal .n{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
+.note{background:#eef4ff;border-left:6px solid var(--blue);border-radius:12px;padding:12px 18px;font-size:18px;margin-top:14px}
+
+/* MATERI */
+#mBody{height:488px}
+.mpage{display:flex;gap:30px;height:100%;animation:pop .3s ease}
+.mtxt{flex:0 0 440px;font-size:21px;line-height:1.5}
+.mtxt h3{font-size:34px;color:var(--navy2);margin-bottom:10px;line-height:1.15}
+.mtxt p{margin-bottom:10px}
+.mvis{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;align-content:center}
+.box{border-radius:14px;padding:12px 18px;font-size:19px;margin-top:10px}
+.box.b{background:#eef4ff;border-left:6px solid var(--blue)}
+.box.g{background:#e9fbf0;border-left:6px solid var(--green)}
+.box.y{background:#fff7e0;border-left:6px solid var(--amber)}
+.fig{background:#fff;border-radius:18px;padding:10px 10px 12px;text-align:center;box-shadow:0 6px 18px rgba(30,40,100,.09);font-size:18px;font-weight:700;color:var(--navy2)}
+.fig small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.arrow{font-size:20px;font-weight:800;color:var(--violet);text-align:center;line-height:1.1}
+.arrow i{display:block;font-style:normal;font-size:34px}
+.emo{font-size:70px;line-height:1;margin-bottom:6px}
+.eq{font-size:30px;font-weight:800;color:var(--navy2);width:100%;text-align:center}
+.pager{position:absolute;left:40px;right:40px;bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.dots{display:flex;gap:9px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#c9d2ee;cursor:pointer}
+.dots i.on{background:var(--violet);transform:scale(1.35)}
+.prop{width:100%}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.props .fig{padding:16px;text-align:left;font-weight:400;font-size:19px}
+.props .fig b{display:block;font-size:22px;margin:4px 0}
+
+/* EKSPLORASI */
+#s-eksplor .wrap{display:flex;gap:26px;height:100%}
+#s-eksplor .left{flex:0 0 560px}
+#simBox{height:100%;background:#fff;border-radius:22px;box-shadow:0 8px 28px rgba(30,40,100,.1);display:flex;align-items:center;justify-content:center;position:relative}
+#simBox .legend{position:absolute;left:16px;bottom:12px;font-size:14px;color:var(--muted)}
+#s-eksplor .right{flex:1;display:flex;flex-direction:column;gap:12px}
+.mvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mvgrid .btn{justify-content:center;padding:12px 6px;font-size:17px}
+.info{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 4px 14px rgba(30,40,100,.07);font-size:18px}
+.info .lab{font-size:14px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.info .val{font-size:22px;font-weight:800;color:var(--navy2);min-height:30px}
+.mission{background:linear-gradient(135deg,#fff7e0,#ffeec2);border:2px dashed #f59e0b}
+.mission.ok{background:linear-gradient(135deg,#e6fbee,#cdf6dc);border-color:var(--green)}
+
+/* MODAL */
+#modal{position:absolute;inset:0;background:rgba(10,16,48,.7);display:none;align-items:center;justify-content:center;z-index:50}
+#modal.on{display:flex}
+#modal .card{width:860px;max-height:640px;overflow:auto;padding:26px 30px}
+#cay{border-collapse:separate;border-spacing:5px;width:100%;text-align:center;font-size:23px}
+#cay th{background:#eef2ff;border-radius:10px;padding:9px;color:var(--navy2)}
+#cay td{border-radius:10px;padding:11px;background:#f4f6fd;font-weight:700;cursor:pointer;user-select:none;color:transparent}
+#cay td::before{content:"?";color:#9aa6c8}
+#cay td.show{color:var(--navy2);background:#e6fbee}
+#cay td.show::before{content:""}
+
+/* GEOGEBRA */
+#s-gg .wrap{display:flex;gap:22px;height:100%}
+#ggFrame{width:100%;height:100%;border:0;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(30,40,100,.12)}
+#s-gg .left{flex:0 0 800px}
+#s-gg .right{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+#s-gg input{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit}
+#s-gg input:focus{outline:none;border-color:var(--violet)}
+pre.cmd{background:#12204d;color:#dbe7ff;padding:12px 16px;border-radius:14px;font-size:15px;line-height:1.5;overflow:auto;flex:1}
+.small{font-size:15px;color:var(--muted)}
+
+/* KUIS */
+#qHead{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+#qHead .pb{flex:1;height:14px;background:#d9e0f5;border-radius:99px;overflow:hidden}
+#qHead .pb div{height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .35s}
+#qHead b{font-size:20px;color:var(--navy2)}
+#qQ{font-size:29px;font-weight:800;color:var(--navy2);line-height:1.3;margin-bottom:16px;min-height:96px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:16px 18px;font-size:22px;font-family:inherit;color:var(--ink);cursor:pointer;transition:transform .1s}
+.opt:hover:not(:disabled){border-color:var(--violet);transform:translateY(-2px)}
+.opt .k{flex:none;width:40px;height:40px;border-radius:50%;background:#eef2ff;color:var(--violet);font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt.right{background:#e6fbee;border-color:var(--green)}.opt.right .k{background:var(--green);color:#fff}
+.opt.wrong{background:#fdecec;border-color:var(--red)}.opt.wrong .k{background:var(--red);color:#fff}
+#qFb{margin-top:14px;font-size:20px;min-height:56px;line-height:1.4}
+.ring{width:210px;height:210px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.ring div{width:156px;height:156px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:54px;color:var(--navy2)}
+.ring small{font-size:17px;font-weight:600;color:var(--muted)}
+
+#rotate{position:fixed;inset:0;z-index:99;background:#0a1030;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-size:19px;line-height:1.5}
+#rotate .ph{font-size:72px;display:inline-block;animation:turn 2.4s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#rotate button{background:#fff;color:#1b2a5e;border:0;border-radius:12px;padding:10px 20px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+a.btn{text-decoration:none}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <svg class="deco t1" viewBox="-100 -100 200 200"><polygon points="0,-80 69.3,40 -69.3,40" fill="none" stroke="#a78bfa" stroke-width="4"/></svg>
+  <svg class="deco t2" viewBox="-100 -100 200 200"><polygon points="0,-80 69.3,40 -69.3,40" fill="none" stroke="#67e8f9" stroke-width="4"/></svg>
+
+  <div id="topbar">
+    <button class="ibtn" id="btnHome" title="Menu">🏠</button>
+    <div class="ttl" id="ttl">Menu</div>
+    <div class="who" id="who"></div>
+    <button class="ibtn" id="btnFs" title="Layar penuh">⛶</button>
+  </div>
+
+  <!-- SAMPUL -->
+  <div class="screen on" id="s-cover">
+    <svg class="deco t1" viewBox="-100 -100 200 200" style="opacity:.25"><polygon points="0,-80 69.3,40 -69.3,40" fill="none" stroke="#fff" stroke-width="3"/></svg>
+    <div class="l">
+      <div class="tag">Media Pembelajaran Interaktif</div>
+      <h1>SIMETRIA</h1>
+      <div class="sub">Jelajah Grup Simetri lewat Segitiga Sama Sisi</div>
+      <div class="meta">Matematika SMP Kelas 8 &bull; Pengayaan Aljabar Abstrak</div>
+    </div>
+    <div class="big" id="coverTri"></div>
+    <div class="form" id="form">
+      <h3>Ayo mulai!</h3>
+      <div class="small" style="font-size:15px">Isi identitasmu dulu ya.</div>
+      <label for="inNama">Nama siswa</label>
+      <input id="inNama" type="text" placeholder="Contoh: Siti Aisyah" autocomplete="off">
+      <label for="inSek">Nama sekolah</label>
+      <input id="inSek" type="text" placeholder="Contoh: SMPN 1 Surabaya" autocomplete="off">
+      <div class="err" id="formErr"></div>
+      <button class="btn" id="btnStart" style="width:100%;justify-content:center;margin-top:4px">Mulai Belajar ▶</button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div class="screen pad" id="s-menu">
+    <h2>Menu Media</h2>
+    <div class="hi" id="hi">Pilih menu untuk mulai.</div>
+    <div class="tiles">
+      <button class="tile" data-go="petunjuk"><div class="ico c6">🧭</div><b>Petunjuk</b><span class="d">Cara memakai media</span></button>
+      <button class="tile" data-go="tujuan"><div class="ico c1">🎯</div><b>Tujuan Pembelajaran</b><span class="d">Apa yang akan kamu capai</span></button>
+      <button class="tile" data-go="materi"><div class="ico c2">📖</div><b>Materi</b><span class="d">8 halaman bergambar</span></button>
+      <button class="tile" data-go="eksplor"><div class="ico c3">🔮</div><b>Eksplorasi</b><span class="d">Putar &amp; cerminkan segitiga</span></button>
+      <button class="tile" data-go="gg"><div class="ico c4">📐</div><b>GeoGebra</b><span class="d">Applet interaktif</span></button>
+      <button class="tile" data-go="kuis"><div class="ico c5">✍️</div><b>Kuis</b><span class="d">10 soal + skor</span></button>
+    </div>
+  </div>
+
+  <!-- PETUNJUK -->
+  <div class="screen pad" id="s-petunjuk">
+    <div class="grid2">
+      <div class="row-ic"><div class="b c6">🏠</div><div><b>Tombol Menu</b><br>Kembali ke menu utama kapan saja.</div></div>
+      <div class="row-ic"><div class="b c1">🎯</div><div><b>Tujuan</b><br>Baca dulu tujuan belajarmu.</div></div>
+      <div class="row-ic"><div class="b c2">📖</div><div><b>Materi</b><br>Tekan ◀ ▶ untuk pindah halaman.</div></div>
+      <div class="row-ic"><div class="b c3">🔮</div><div><b>Eksplorasi</b><br>Tekan tombol gerakan, selesaikan misi.</div></div>
+      <div class="row-ic"><div class="b c4">📐</div><div><b>GeoGebra</b><br>Coba applet dan geser slidernya.</div></div>
+      <div class="row-ic"><div class="b c5">✍️</div><div><b>Kuis</b><br>Jawab 10 soal, lihat skormu.</div></div>
+      <div class="row-ic"><div class="b c6">⛶</div><div><b>Layar Penuh</b><br>Tampilan lebih besar dan jelas.</div></div>
+      <div class="row-ic"><div class="b c2">💡</div><div><b>Saran</b><br>Pakai layar landscape (mendatar).</div></div>
+    </div>
+    <div class="note">Urutan belajar yang disarankan: <b>Tujuan → Materi → Eksplorasi → GeoGebra → Kuis</b>.</div>
+  </div>
+
+  <!-- TUJUAN -->
+  <div class="screen pad" id="s-tujuan">
+    <h2 class="h" style="font-size:30px;margin-bottom:12px">Setelah belajar, kamu mampu:</h2>
+    <div class="grid2" style="gap:14px">
+      <div class="goal"><div class="n">1</div><div>Menyebutkan simetri lipat dan simetri putar pada segitiga sama sisi.</div></div>
+      <div class="goal"><div class="n">2</div><div>Menentukan semua gerakan (putar dan cermin) yang membuat segitiga menempati bingkainya lagi.</div></div>
+      <div class="goal"><div class="n">3</div><div>Menggabungkan dua gerakan simetri dan menentukan hasilnya.</div></div>
+      <div class="goal"><div class="n">4</div><div>Menemukan sifat tertutup, identitas, dan invers dari gerakan-gerakan simetri.</div></div>
+      <div class="goal" style="grid-column:1/3"><div class="n">5</div><div>Menjelaskan dengan bahasa sendiri bahwa kumpulan gerakan simetri membentuk sebuah <b>grup</b>.</div></div>
+    </div>
+    <div class="note">Bagian istilah "grup" adalah materi <b>pengayaan</b>. Fokus utamamu: mengamati, mencoba, dan menemukan pola.</div>
+  </div>
+
+  <!-- MATERI -->
+  <div class="screen pad" id="s-materi">
+    <div id="mBody"></div>
+    <div class="pager">
+      <button class="btn alt sm" id="mPrev">◀ Sebelumnya</button>
+      <div class="dots" id="mDots"></div>
+      <button class="btn sm" id="mNext">Berikutnya ▶</button>
+    </div>
+  </div>
+
+  <!-- EKSPLORASI -->
+  <div class="screen pad" id="s-eksplor">
+    <div class="wrap">
+      <div class="left"><div id="simBox"></div></div>
+      <div class="right">
+        <div class="mvgrid">
+          <button class="btn" data-mv="r1">⟳ r₁ (120°)</button>
+          <button class="btn" data-mv="r2">⟳ r₂ (240°)</button>
+          <button class="btn amber" id="btnReset">↺ Ulang</button>
+          <button class="btn alt" data-mv="m1">⇋ m₁ sumbu 1</button>
+          <button class="btn alt" data-mv="m2">⇋ m₂ sumbu 2</button>
+          <button class="btn alt" data-mv="m3">⇋ m₃ sumbu 3</button>
+        </div>
+        <div class="info"><div class="lab">Gerakan yang sudah dilakukan</div><div class="val" id="hist" style="font-size:20px">(belum ada)</div></div>
+        <div class="info"><div class="lab">Gabungan semuanya = satu gerakan</div><div class="val" id="eq">e (diam)</div>
+          <div class="lab" style="margin-top:6px">Susunan (atas · kiri bawah · kanan bawah)</div><div class="val" id="arrNow"></div></div>
+        <div class="info mission" id="mission"></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn alt sm" id="btnNewMission">🎲 Misi baru</button>
+          <button class="btn sm" id="btnTable">📊 Tabel Gabungan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEOGEBRA -->
+  <div class="screen pad" id="s-gg">
+    <div class="wrap">
+      <div class="left"><iframe id="ggFrame" title="Applet GeoGebra" allowfullscreen></iframe></div>
+      <div class="right">
+        <div class="info">
+          <div class="lab">Tempel tautan / ID applet GeoGebra</div>
+          <input id="ggLink" type="text" placeholder="https://www.geogebra.org/m/xxxxxxxx" style="margin-top:6px">
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn sm" id="ggLoad">Tampilkan</button>
+            <button class="btn alt sm" id="ggClassic">GeoGebra kosong</button>
+          </div>
+          <div class="small" id="ggFb" style="margin-top:6px;min-height:20px"></div>
+        </div>
+        <div class="lab" style="font-size:14px;color:var(--muted);font-weight:700">PERINTAH DI GEOGEBRA CLASSIC</div>
+<pre class="cmd">A=(0,2)
+B=(-1.73,-1)
+C=(1.73,-1)
+segitiga=Polygon(A,B,C)
+O=(0,0)
+sudut=Slider(0°,360°,120°)
+putar=Rotate(segitiga,sudut,O)
+sumbu=Line(O,A)
+cermin=Reflect(segitiga,sumbu)
+// ganti sumbu: Line(O,B) / Line(O,C)</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- KUIS -->
+  <div class="screen pad" id="s-kuis">
+    <div id="qHead"><b id="qNo">Soal 1/10</b><div class="pb"><div id="qBar"></div></div><b id="qScore">Skor 0</b></div>
+    <div id="qArea"></div>
+  </div>
+
+  <!-- MODAL TABEL -->
+  <div id="modal">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 class="h" style="margin:0;font-size:28px">Tabel Gabungan Gerakan</h2>
+        <button class="btn sm" id="btnCloseTable">✕ Tutup</button>
+      </div>
+      <div class="small" style="margin-bottom:8px">Baris = gerakan <b>pertama</b>, kolom = gerakan <b>kedua</b>. Tebak dulu, lalu klik kotak "?" untuk memeriksa.</div>
+      <table id="cay"></table>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn alt sm" id="btnShowAll">Tampilkan semua</button>
+        <button class="btn alt sm" id="btnHideAll">Sembunyikan lagi</button>
+      </div>
+      <div class="note" style="font-size:16px">Amati: adakah hasil di luar 6 gerakan? Adakah <b>e</b> di tiap baris dan kolom? Apakah tabel simetris terhadap diagonal?</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div id="rotate"><div class="ph">📱</div><div><b>Putar HP ke mode landscape</b><br>Media ini berformat 16:9 supaya tulisannya terbaca jelas.</div><button id="rotSkip">Tetap lanjutkan</button></div>
+
+<script>
+/* ============ PENGATURAN GURU ============ */
+var GG_ID = "";  // isi dengan ID applet GeoGebra, contoh "abcd1234"
+
+/* ============ UTIL ============ */
+function $(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function fit(){
+  var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+  $("stage").style.transform="translate(-50%,-50%) scale("+s+")";
+}
+var rotSkip=false;
+function checkRot(){var p=window.innerHeight>window.innerWidth && window.innerWidth<760; $("rotate").style.display=(p&&!rotSkip)?"flex":"none";}
+window.addEventListener("resize",function(){fit();checkRot();}); fit(); checkRot();
+$("rotSkip").onclick=function(){rotSkip=true;checkRot();};
+
+/* ============ MODEL GRUP ============ */
+var OPS={
+  e:function(a){return [a[0],a[1],a[2]];},
+  r1:function(a){return [a[1],a[2],a[0]];},
+  r2:function(a){return [a[2],a[0],a[1]];},
+  m1:function(a){return [a[0],a[2],a[1]];},
+  m2:function(a){return [a[2],a[1],a[0]];},
+  m3:function(a){return [a[1],a[0],a[2]];}
+};
+var NAMES={e:"e (diam)",r1:"r₁ (putar 120°)",r2:"r₂ (putar 240°)",m1:"m₁ (cermin sumbu 1)",m2:"m₂ (cermin sumbu 2)",m3:"m₃ (cermin sumbu 3)"};
+var SHORT={e:"e",r1:"r₁",r2:"r₂",m1:"m₁",m2:"m₂",m3:"m₃"};
+var ORDER=["e","r1","r2","m1","m2","m3"];
+var START=["A","B","C"];
+function keyOf(a){return a.join("");}
+var KEY2EL={};
+ORDER.forEach(function(k){KEY2EL[keyOf(OPS[k](START))]=k;});
+function compose(a,b){return KEY2EL[keyOf(OPS[b](OPS[a](START)))];}
+
+/* ============ GAMBAR SEGITIGA ============ */
+var POS=[[0,-80],[-69.3,40],[69.3,40]];
+var COL={A:"#ff6b4a",B:"#3b82f6",C:"#22c55e"};
+var AXANG={m1:-90,m2:150,m3:30};
+function ptsStr(){return POS.map(function(p){return p.join(",");}).join(" ");}
+function axisLine(k,L,color,w){
+  var a=AXANG[k]*Math.PI/180;
+  return '<line x1="'+(-L*Math.cos(a))+'" y1="'+(-L*Math.sin(a))+'" x2="'+(L*Math.cos(a))+'" y2="'+(L*Math.sin(a))+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="6 5" stroke-linecap="round"/>';
+}
+function vertices(arr,r,fs){
+  var s="";
+  arr.forEach(function(l,i){
+    s+='<circle cx="'+POS[i][0]+'" cy="'+POS[i][1]+'" r="'+r+'" fill="'+COL[l]+'" stroke="#fff" stroke-width="2"/>';
+    s+='<text x="'+POS[i][0]+'" y="'+(POS[i][1]+fs*0.36)+'" text-anchor="middle" font-size="'+fs+'" font-weight="800" fill="#fff" font-family="Trebuchet MS,Arial">'+l+'</text>';
+  });
+  return s;
+}
+function triSVG(arr,o){
+  o=o||{};
+  var s='<svg viewBox="-105 -100 210 190" width="'+(o.w||190)+'" xmlns="http://www.w3.org/2000/svg">';
+  s+='<polygon points="'+ptsStr()+'" fill="none" stroke="#b7c2e2" stroke-width="2" stroke-dasharray="5 4"/>';
+  if(o.axis) s+=axisLine(o.axis,96,"#f59e0b",3);
+  s+='<polygon points="'+ptsStr()+'" fill="rgba(109,74,255,.13)" stroke="#1e2547" stroke-width="4" stroke-linejoin="round"/>';
+  s+=vertices(arr,15,17);
+  s+='</svg>';
+  return s;
+}
+
+/* sampul */
+$("coverTri").innerHTML='<svg viewBox="-105 -100 210 190" width="300"><polygon points="'+ptsStr()+'" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'+vertices(["A","B","C"],16,18)+'</svg>';
+
+/* ============ NAVIGASI ============ */
+var TITLES={menu:"Menu Media",petunjuk:"Petunjuk Penggunaan",tujuan:"Tujuan Pembelajaran",materi:"Materi",eksplor:"Eksplorasi Segitiga Sama Sisi",gg:"GeoGebra",kuis:"Kuis"};
+var ggLoaded=false;
+function go(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id==="s-"+id);});
+  $("topbar").classList.toggle("on", id!=="cover");
+  $("ttl").textContent=TITLES[id]||"";
+  if(id==="gg" && !ggLoaded){ggLoaded=true; $("ggFrame").src = GG_ID ? ggUrl(GG_ID) : "https://www.geogebra.org/classic?embed";}
+  if(id==="kuis" && qi===0 && !qStarted){renderQ();}
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go]"); if(t) go(t.dataset.go);
+});
+$("btnHome").onclick=function(){go("menu");};
+$("btnFs").onclick=function(){
+  try{
+    if(!document.fullscreenElement){var p=document.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(function(){});}
+    else document.exitFullscreen();
+  }catch(e){}
+};
+
+/* ============ IDENTITAS ============ */
+function applyWho(){
+  var n=store("sim_nama")||"", s=store("sim_sekolah")||"";
+  $("who").textContent = n ? (n+(s?" • "+s:"")) : "";
+  $("hi").textContent = n ? ("Halo, "+n+"! Pilih menu untuk mulai belajar.") : "Pilih menu untuk mulai.";
+  if(n) $("inNama").value=n; if(s) $("inSek").value=s;
+}
+$("btnStart").onclick=function(){
+  var n=$("inNama").value.trim(), s=$("inSek").value.trim();
+  if(!n||!s){
+    $("formErr").textContent="Nama dan sekolah harus diisi dulu ya.";
+    var f=$("form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    return;
+  }
+  store("sim_nama",n); store("sim_sekolah",s); applyWho(); $("formErr").textContent=""; go("menu");
+};
+applyWho();
+
+/* ============ MATERI ============ */
+var MP=[
+function(){return '<div class="mpage"><div class="mtxt"><h3>Simetri ada di sekitar kita</h3><p>Perhatikan benda-benda di samping. Mana yang bisa <b>dilipat</b> dan menutupi dirinya? Mana yang bisa <b>diputar</b> dan tampak sama?</p><div class="box y"><b>Pertanyaan pemantik:</b> segitiga sama sisi punya simetri apa saja?</div></div><div class="mvis">'
+ +'<div class="fig"><div class="emo">🦋</div>Kupu-kupu<small>simetri lipat</small></div>'
+ +'<div class="fig"><div class="emo">🌸</div>Bunga<small>simetri putar</small></div>'
+ +'<div class="fig"><div class="emo">⭐</div>Bintang<small>lipat dan putar</small></div>'
+ +'<div class="fig"><div class="emo">🔺</div>Segitiga sama sisi<small>kita selidiki!</small></div></div></div>';},
+function(){return '<div class="mpage"><div class="mtxt"><h3>Simetri lipat</h3><p>Bangun punya <b>simetri lipat</b> jika bisa dilipat dan kedua bagiannya saling menutupi tepat. Garis lipatnya disebut <b>sumbu simetri</b>.</p><div class="box g">Segitiga sama sisi punya <b>3 sumbu simetri</b>. Tiap sumbu melalui satu titik sudut.</div></div><div class="mvis">'
+ +'<div class="fig">'+triSVG(START,{axis:"m1",w:185})+'sumbu 1</div>'
+ +'<div class="fig">'+triSVG(START,{axis:"m2",w:185})+'sumbu 2</div>'
+ +'<div class="fig">'+triSVG(START,{axis:"m3",w:185})+'sumbu 3</div></div></div>';},
+function(){return '<div class="mpage"><div class="mtxt"><h3>Simetri putar</h3><p>Bangun punya <b>simetri putar</b> jika diputar kurang dari satu putaran penuh, ia menempati bingkai yang sama.</p><div class="box g">Segitiga sama sisi bisa diputar <b>120°</b> dan <b>240°</b> terhadap titik pusatnya. Putaran 360° sama dengan tidak bergerak.</div><div class="box b">Perhatikan: bingkai tetap, tetapi <b>posisi titik A, B, C berpindah</b>.</div></div><div class="mvis">'
+ +'<div class="fig">'+triSVG(START,{w:175})+'awal</div><div class="arrow">putar<i>➜</i>120°</div>'
+ +'<div class="fig">'+triSVG(OPS.r1(START),{w:175})+'setelah 120°</div><div class="arrow">putar<i>➜</i>120°</div>'
+ +'<div class="fig">'+triSVG(OPS.r2(START),{w:175})+'total 240°</div></div></div>';},
+function(){var h='<div class="mpage"><div class="mtxt"><h3>Ada 6 gerakan simetri</h3><p>Dari susunan awal A, B, C, inilah semua hasil gerakan simetri. Garis kuning adalah sumbu pencerminan.</p><div class="box g">3 putaran (termasuk diam) + 3 pencerminan = <b>6 gerakan</b>.</div></div><div class="mvis" style="gap:10px">';
+ ORDER.forEach(function(k){var o={w:150}; if(k[0]==="m")o.axis=k; h+='<div class="fig" style="padding:6px">'+triSVG(OPS[k](START),o)+SHORT[k]+'</div>';});
+ return h+'</div></div>';},
+function(){return '<div class="mpage"><div class="mtxt"><h3>Menggabungkan gerakan</h3><p>Dua gerakan bisa dilakukan berurutan. Contoh: <b>r₁ lalu m₁</b> artinya putar 120° dulu, lalu cerminkan pada sumbu 1.</p><div class="box g">Hasilnya ternyata sama dengan <b>satu gerakan</b> saja, yaitu m₃. Ini disebut sifat <b>tertutup</b>.</div></div><div class="mvis">'
+ +'<div class="fig">'+triSVG(START,{w:165})+'awal</div><div class="arrow">r₁<i>➜</i></div>'
+ +'<div class="fig">'+triSVG(OPS.r1(START),{w:165})+'setelah r₁</div><div class="arrow">m₁<i>➜</i></div>'
+ +'<div class="fig">'+triSVG(OPS.m1(OPS.r1(START)),{w:165,axis:"m1"})+'hasil akhir</div>'
+ +'<div class="eq">r₁ lalu m₁ = m₃</div></div></div>';},
+function(){return '<div class="mpage"><div class="mtxt"><h3>Identitas dan invers</h3><p><b>Identitas (e)</b> adalah gerakan diam: tidak mengubah apa pun.</p><p><b>Invers</b> adalah gerakan yang membatalkan gerakan lain sehingga kembali ke awal.</p><div class="box b">Invers r₁ adalah r₂ (120° + 240° = 360°).<br>Invers sebuah cermin adalah cermin itu sendiri.</div></div><div class="mvis">'
+ +'<div class="fig">'+triSVG(START,{w:150})+'awal</div><div class="arrow">r₁<i>➜</i></div>'
+ +'<div class="fig">'+triSVG(OPS.r1(START),{w:150})+'</div><div class="arrow">r₂<i>➜</i></div>'
+ +'<div class="fig">'+triSVG(START,{w:150})+'kembali: e</div><div class="eq" style="font-size:26px">r₁ lalu r₂ = e &nbsp;&nbsp;|&nbsp;&nbsp; m₁ lalu m₁ = e</div></div></div>';},
+function(){return '<div class="mpage"><div class="mtxt"><h3>Apakah urutan berpengaruh?</h3><p>Bandingkan dua urutan gerakan yang sama. Hasilnya ternyata <b>berbeda</b>!</p><div class="box y">Pada segitiga sama sisi, urutan gerakan bisa mengubah hasil. Buktikan sendiri di menu <b>Eksplorasi</b>.</div><button class="btn sm" data-go="eksplor">Coba sekarang 🔮</button></div><div class="mvis">'
+ +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><div class="fig">'+triSVG(START,{w:130})+'awal</div><div class="arrow">r₁<i>➜</i></div><div class="fig">'+triSVG(OPS.r1(START),{w:130})+'</div><div class="arrow">m₁<i>➜</i></div><div class="fig">'+triSVG(OPS.m1(OPS.r1(START)),{w:130})+'= m₃</div></div>'
+ +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><div class="fig">'+triSVG(START,{w:130})+'awal</div><div class="arrow">m₁<i>➜</i></div><div class="fig">'+triSVG(OPS.m1(START),{w:130})+'</div><div class="arrow">r₁<i>➜</i></div><div class="fig">'+triSVG(OPS.r1(OPS.m1(START)),{w:130})+'= m₂</div></div>'
+ +'<div class="eq" style="font-size:26px">r₁ lalu m₁ ≠ m₁ lalu r₁</div></div></div>';},
+function(){return '<div class="mpage"><div class="mtxt"><h3>Kesimpulan: Grup simetri</h3><p>6 gerakan simetri segitiga sama sisi memenuhi empat sifat. Kumpulan yang memenuhinya disebut <b>grup</b>.</p><div class="box b">Namanya: <b>grup simetri segitiga sama sisi</b>.</div><button class="btn sm" data-go="kuis">Uji pemahaman ✍️</button></div><div class="mvis"><div class="props">'
+ +'<div class="fig"><span style="font-size:34px">🔒</span><b>Tertutup</b>Gabungan dua gerakan tetap salah satu dari 6 gerakan.</div>'
+ +'<div class="fig"><span style="font-size:34px">🟰</span><b>Identitas</b>Ada gerakan diam (e) yang tidak mengubah apa pun.</div>'
+ +'<div class="fig"><span style="font-size:34px">↩️</span><b>Invers</b>Setiap gerakan punya gerakan pembatalnya.</div>'
+ +'<div class="fig"><span style="font-size:34px">🔗</span><b>Asosiatif</b>Gabungan tiga gerakan boleh dikelompokkan bebas.</div></div></div></div>';}
+];
+var mi=0;
+function renderM(){
+  $("mBody").innerHTML=MP[mi]();
+  var d=""; for(var i=0;i<MP.length;i++) d+='<i class="'+(i===mi?"on":"")+'" data-i="'+i+'"></i>';
+  $("mDots").innerHTML=d;
+  $("mPrev").style.visibility = mi===0 ? "hidden" : "visible";
+  $("mNext").textContent = mi===MP.length-1 ? "Ke Eksplorasi 🔮" : "Berikutnya ▶";
+}
+$("mPrev").onclick=function(){if(mi>0){mi--;renderM();}};
+$("mNext").onclick=function(){if(mi<MP.length-1){mi++;renderM();}else go("eksplor");};
+$("mDots").onclick=function(e){var t=e.target.closest("i"); if(t){mi=+t.dataset.i;renderM();}};
+renderM();
+
+/* ============ EKSPLORASI ============ */
+var arr=START.slice(), hist=[], busy=false, target=null, mDone=false;
+function drawSim(){
+  var s='<svg viewBox="-130 -120 260 230" width="540" xmlns="http://www.w3.org/2000/svg">';
+  ["m1","m2","m3"].forEach(function(k,i){
+    s+=axisLine(k,118,"#d3dbf0",1.5);
+    var a=AXANG[k]*Math.PI/180;
+    s+='<text x="'+(Math.cos(a)*122)+'" y="'+(Math.sin(a)*122+(Math.sin(a)>0.2?12:(Math.sin(a)<-0.2?-4:4)))+'" text-anchor="middle" font-size="9" fill="#8a98b8" font-family="Trebuchet MS">sumbu '+(i+1)+'</text>';
+  });
+  s+='<polygon points="'+ptsStr()+'" fill="none" stroke="#b7c2e2" stroke-width="2" stroke-dasharray="5 4"/>';
+  s+='<g id="tri"><polygon points="'+ptsStr()+'" fill="rgba(109,74,255,.15)" stroke="#1e2547" stroke-width="4" stroke-linejoin="round"/>'+vertices(arr,16,18)+'<circle r="3.5" fill="#1e2547"/></g></svg>';
+  $("simBox").innerHTML=s+'<div class="legend">Garis putus-putus = bingkai awal</div>';
+}
+function updateInfo(){
+  $("hist").textContent = hist.length ? hist.map(function(k){return SHORT[k];}).join("  →  ") : "(belum ada)";
+  $("eq").textContent = NAMES[KEY2EL[keyOf(arr)]];
+  $("arrNow").innerHTML = arr.map(function(l){return '<span class="chip '+l+'">'+l+'</span>';}).join(" ");
+  renderMission();
+}
+function doMove(k){
+  if(busy) return; busy=true;
+  var g=$("tri"), t0=null, dur=650;
+  var isRot=(k==="r1"||k==="r2"), total=(k==="r1")?120:240, ang=AXANG[k];
+  function step(ts){
+    if(t0===null) t0=ts;
+    var p=Math.min((ts-t0)/dur,1);
+    if(isRot) g.setAttribute("transform","rotate("+(total*p)+")");
+    else g.setAttribute("transform","rotate("+ang+") scale(1,"+(1-2*p)+") rotate("+(-ang)+")");
+    if(p<1) requestAnimationFrame(step);
+    else{arr=OPS[k](arr); hist.push(k); drawSim(); updateInfo(); busy=false;}
+  }
+  requestAnimationFrame(step);
+}
+document.querySelectorAll("[data-mv]").forEach(function(b){b.onclick=function(){doMove(b.dataset.mv);};});
+$("btnReset").onclick=function(){if(busy)return; arr=START.slice(); hist=[]; drawSim(); updateInfo();};
+
+/* misi */
+function newMission(){
+  var pool=["r1","r2","m1","m2","m3"]; var cur=target;
+  do{ target=pool[Math.floor(Math.random()*pool.length)]; }while(target===cur && pool.length>1);
+  arr=START.slice(); hist=[]; drawSim(); updateInfo();
+}
+function renderMission(){
+  var box=$("mission"); if(!target){target="m2";}
+  var goal=OPS[target](START);
+  var done = keyOf(arr)===keyOf(goal) && hist.length>0;
+  box.classList.toggle("ok",done);
+  var chips=goal.map(function(l){return '<span class="chip '+l+'">'+l+'</span>';}).join(" ");
+  if(done) box.innerHTML='<div class="lab">Misi</div><div class="val" style="font-size:20px">🎉 Berhasil dalam '+hist.length+' gerakan! Susunan '+chips+' sama dengan gerakan '+SHORT[target]+'. Bisa dengan gerakan lebih sedikit?</div>';
+  else box.innerHTML='<div class="lab">Misi 🎯</div><div class="val" style="font-size:20px">Buat susunan '+chips+' (atas · kiri bawah · kanan bawah). Gunakan gerakan sesedikit mungkin!</div>';
+}
+$("btnNewMission").onclick=function(){if(!busy)newMission();};
+drawSim(); updateInfo();
+
+/* tabel */
+(function(){
+  var h="<tr><th></th>"; ORDER.forEach(function(c){h+="<th>"+SHORT[c]+"</th>";}); h+="</tr>";
+  ORDER.forEach(function(r){h+="<tr><th>"+SHORT[r]+"</th>"; ORDER.forEach(function(c){h+='<td>'+SHORT[compose(r,c)]+'</td>';}); h+="</tr>";});
+  $("cay").innerHTML=h;
+  $("cay").onclick=function(e){var t=e.target.closest("td"); if(t) t.classList.toggle("show");};
+  $("btnShowAll").onclick=function(){document.querySelectorAll("#cay td").forEach(function(x){x.classList.add("show");});};
+  $("btnHideAll").onclick=function(){document.querySelectorAll("#cay td").forEach(function(x){x.classList.remove("show");});};
+  $("btnTable").onclick=function(){$("modal").classList.add("on");};
+  $("btnCloseTable").onclick=function(){$("modal").classList.remove("on");};
+})();
+
+/* ============ GEOGEBRA ============ */
+function ggUrl(id){return "https://www.geogebra.org/material/iframe/id/"+id+"/width/800/height/570/border/ffffff/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/true/rc/false/ld/false/sdz/true/ctl/false";}
+function ggParse(t){
+  t=(t||"").trim();
+  var m=t.match(/geogebra\.org\/(?:m|material\/show\/id|material\/iframe\/id)\/([A-Za-z0-9]+)/);
+  if(m) return m[1];
+  if(/^[A-Za-z0-9]{5,}$/.test(t)) return t;
+  return null;
+}
+$("ggLoad").onclick=function(){
+  var id=ggParse($("ggLink").value), fb=$("ggFb");
+  if(!id){fb.style.color="var(--red)"; fb.textContent="Tautan/ID tidak dikenali (contoh: geogebra.org/m/abcd1234)."; return;}
+  $("ggFrame").src=ggUrl(id); ggLoaded=true;
+  fb.style.color="var(--green)"; fb.textContent="Applet dimuat. Jika kosong, pastikan applet berstatus publik.";
+};
+$("ggClassic").onclick=function(){$("ggFrame").src="https://www.geogebra.org/classic?embed"; ggLoaded=true; $("ggFb").textContent="";};
+
+/* ============ KUIS ============ */
+var QUIZ=[
+ {q:"Berapa banyak sumbu simetri (simetri lipat) pada segitiga sama sisi?",o:["1","2","3","6"],a:2,w:"Tiap sumbu melalui satu titik sudut, ada 3 titik sudut, jadi 3 sumbu."},
+ {q:"Berapa banyak gerakan simetri segitiga sama sisi seluruhnya (termasuk diam)?",o:["3","4","6","9"],a:2,w:"3 putaran (0°, 120°, 240°) + 3 pencerminan = 6 gerakan."},
+ {q:"Gerakan \"tidak melakukan apa-apa\" disebut gerakan ...",o:["Invers","Identitas","Pencerminan","Translasi"],a:1,w:"Gerakan diam disebut identitas dan dilambangkan e."},
+ {q:"Invers dari putar 120° searah jarum jam adalah ...",o:["Putar 120° lagi","Putar 240° searah jarum jam","Cermin sumbu 1","Gerakan diam"],a:1,w:"120° + 240° = 360°, kembali ke posisi awal."},
+ {q:"Dua gerakan simetri segitiga sama sisi dilakukan berurutan. Hasilnya ...",o:["Selalu salah satu dari 6 gerakan","Kadang bukan gerakan simetri","Selalu gerakan diam","Selalu pencerminan"],a:0,w:"Itu sifat tertutup. Cek di Tabel Gabungan: semua isinya salah satu dari 6 gerakan."},
+ {q:"Invers dari sebuah pencerminan adalah ...",o:["Putar 120°","Putar 240°","Pencerminan itu sendiri","Tidak ada"],a:2,w:"Dicerminkan dua kali pada sumbu yang sama membuat bangun kembali seperti semula."},
+ {q:"Tentang \"r₁ lalu m₁\" dan \"m₁ lalu r₁\", pernyataan yang benar ...",o:["Selalu sama","Hasilnya berbeda","Keduanya gerakan diam","Keduanya tidak punya hasil"],a:1,w:"Dari A, B, C: r₁ lalu m₁ memberi B, A, C (m₃), sedangkan m₁ lalu r₁ memberi C, B, A (m₂)."},
+ {q:"Hasil dari \"r₁ lalu r₂\" adalah ...",o:["r₁","r₂","m₁","e (diam)"],a:3,w:"120° + 240° = 360°, sama dengan tidak bergerak."},
+ {q:"Berapa banyak sumbu simetri pada persegi?",o:["2","4","6","8"],a:1,w:"Persegi punya 2 sumbu diagonal dan 2 sumbu tegak/mendatar, jadi 4."},
+ {q:"Persegi punya 4 putaran dan 4 pencerminan simetri. Total gerakan simetrinya ...",o:["4","6","8","16"],a:2,w:"4 putaran + 4 pencerminan = 8 gerakan simetri."}
+];
+var qi=0, score=0, answered=false, qStarted=false;
+function renderQ(){
+  qStarted=true;
+  var area=$("qArea");
+  $("qBar").style.width=(qi/QUIZ.length*100)+"%";
+  $("qScore").textContent="Skor "+score;
+  if(qi>=QUIZ.length){
+    $("qNo").textContent="Selesai";
+    var pct=Math.round(score/QUIZ.length*100), nama=store("sim_nama")||"Kamu";
+    var msg=pct>=80?"Hebat! Kamu sudah paham grup simetri segitiga sama sisi. 🌟":pct>=60?"Bagus! Ulangi Eksplorasi untuk memantapkan pemahamanmu. 👍":"Ayo pelajari lagi Materi dan Eksplorasi, lalu coba kuis ulang. 💪";
+    area.innerHTML='<div class="card" style="display:flex;align-items:center;gap:40px;padding:26px 40px"><div class="ring" style="background:conic-gradient(var(--violet) '+pct+'%,#e3e8f5 0)"><div>'+pct+'<small>'+score+' dari '+QUIZ.length+' benar</small></div></div>'
+      +'<div style="flex:1"><div style="font-size:32px;font-weight:900;color:var(--navy2)">Kerja bagus, '+nama+'!</div><div style="font-size:22px;margin:10px 0 18px">'+msg+'</div><div style="display:flex;gap:12px"><button class="btn" id="qRetry">↺ Ulangi Kuis</button><button class="btn alt" data-go="materi">📖 Baca Materi</button><button class="btn alt" data-go="menu">🏠 Menu</button></div></div></div>';
+    $("qRetry").onclick=function(){qi=0;score=0;renderQ();};
+    return;
+  }
+  var Q=QUIZ[qi]; answered=false;
+  $("qNo").textContent="Soal "+(qi+1)+"/"+QUIZ.length;
+  var h='<div id="qQ">'+Q.q+'</div><div class="opts">';
+  Q.o.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+o+'</span></button>';});
+  h+='</div><div id="qFb"></div><div style="text-align:right"><button class="btn" id="qNext" style="display:none">'+(qi===QUIZ.length-1?"Lihat Skor":"Soal Berikutnya")+' ▶</button></div>';
+  area.innerHTML=h;
+  area.querySelectorAll(".opt").forEach(function(b){
+    b.onclick=function(){
+      if(answered)return; answered=true;
+      var i=+b.dataset.i, ok=(i===Q.a); if(ok)score++;
+      area.querySelectorAll(".opt").forEach(function(x,j){x.disabled=true; if(j===Q.a)x.classList.add("right"); else if(j===i)x.classList.add("wrong");});
+      var fb=$("qFb"); fb.style.color=ok?"#15803d":"#b91c1c";
+      fb.innerHTML=(ok?"<b>Benar! 🎉</b> ":"<b>Belum tepat.</b> ")+'<span style="color:var(--ink)">'+Q.w+'</span>';
+      $("qScore").textContent="Skor "+score;
+      $("qNext").style.display="inline-flex";
+    };
+  });
+  $("qNext").onclick=function(){qi++;renderQ();};
+}
+</script>
+</body>
+</html>
